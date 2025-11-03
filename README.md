@@ -1,98 +1,266 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Sistema de Artigos
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Sistema de gerenciamento de usuários e artigos com autenticação JWT e controle de permissões.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tecnologias
 
-## Description
+- **NestJS** - Framework Node.js
+- **PostgreSQL** - Banco de dados
+- **TypeORM** - ORM
+- **JWT** - Autenticação
+- **Swagger** - Documentação da API
+- **Docker** - Containerização
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Estrutura do Projeto
 
-## Project setup
-
-```bash
-$ npm install
+```
+src/
+├── articles/          # Módulo de artigos
+├── auth/              # Módulo de autenticação (guards, strategies, decorators)
+├── users/             # Módulo de usuários
+├── permissions/       # Módulo de permissões
+├── entities/          # Entidades do banco de dados
+├── dto/               # Data Transfer Objects e validadores customizados
+├── common/            # Código compartilhado (pipes, etc)
+├── config/            # Configurações (database, typeorm, seed)
+├── migrations/        # Migrações do banco
+└── scripts/           # Scripts utilitários (init-db)
 ```
 
-## Compile and run the project
+## Pré-requisitos
+
+- Docker e Docker Compose instalados
+
+## Instalação e Execução
+
+### Execução com Docker Compose
+
+O único comando necessário para subir toda a aplicação é:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+docker compose up --build
 ```
 
-## Run tests
+Este comando irá automaticamente:
+- Instalar todas as dependências npm
+- Compilar o projeto TypeScript
+- Criar e configurar o banco de dados PostgreSQL
+- Executar todas as migrations
+- Criar as permissões (admin, editor, reader)
+- Criar o usuário root inicial
+- Iniciar a aplicação na porta 3000
+
+**Não é necessário** configurar variáveis de ambiente, instalar dependências manualmente ou executar comandos npm separadamente. Tudo é feito automaticamente pelo Docker Compose.
+
+Após alguns segundos, a aplicação estará disponível em:
+- **API**: http://localhost:3000
+- **Swagger**: http://localhost:3000/swagger
+
+### Parar a aplicação
+
+Para parar os containers:
+```bash
+docker compose down
+```
+
+Para parar e remover os volumes (limpar o banco de dados):
+```bash
+docker compose down -v
+```
+
+### Desenvolvimento Local (Opcional)
+
+Se preferir executar localmente sem Docker:
+
+1. Instale as dependências:
+```bash
+npm install
+```
+
+2. Configure as variáveis de ambiente criando um arquivo `.env`:
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_DATABASE=sistema_artigos
+JWT_SECRET=your-secret-key-change-in-production
+PORT=3000
+```
+
+3. Certifique-se de que o PostgreSQL está rodando e execute as migrations:
+```bash
+npm run init:db
+```
+
+4. Inicie o servidor de desenvolvimento:
+```bash
+npm run start:dev
+```
+
+## Usuário Root
+
+Após a inicialização, um usuário root é criado automaticamente:
+
+- **Email**: admin@example.com
+- **Senha**: admin123
+- **Permissão**: admin
+
+## Documentação Swagger
+
+A documentação completa da API está disponível através do Swagger UI.
+
+### Acessando o Swagger
+
+1. Após iniciar a aplicação, acesse: http://localhost:3000/swagger
+
+2. O Swagger UI exibirá todos os endpoints disponíveis organizados por módulos:
+   - **auth** - Autenticação
+   - **permissions** - Listagem de permissões disponíveis
+   - **users** - Gerenciamento de usuários
+   - **articles** - Gerenciamento de artigos
+
+### Usando o Swagger
+
+1. **Autenticação**:
+   - Vá até o endpoint `POST /auth/login`
+   - Clique em "Try it out"
+   - Preencha os dados de login (use o usuário root):
+     ```json
+     {
+       "email": "admin@example.com",
+       "password": "admin123"
+     }
+     ```
+   - Execute e copie o `access_token` retornado
+
+2. **Autorização**:
+   - Clique no botão **"Authorize"** no topo da página do Swagger
+   - Cole o token no campo (formato: `Bearer <token>` ou apenas `<token>`)
+   - Clique em "Authorize" e depois "Close"
+
+3. **Testar Endpoints**:
+   - Agora você pode testar todos os endpoints protegidos diretamente pelo Swagger
+   - Todos os endpoints protegidos requerem autenticação JWT
+
+4. **Criar usuário com permissão**:
+   - Primeiro, liste as permissões disponíveis usando `GET /permissions`
+   - Use o nome da permissão desejada (ex: "admin", "editor", "reader")
+   - Ao criar um usuário com `POST /users`, **é obrigatório** incluir o campo `permissionName` com o nome da permissão:
+     ```json
+     {
+       "name": "Editor User",
+       "email": "editor@example.com",
+       "password": "senha123",
+       "permissionName": "editor"
+     }
+     ```
+   - Para atualizar a permissão de um usuário existente, use `PATCH /users/:id` com o campo `permissionName`
+   - Cada usuário deve ter obrigatoriamente uma permissão
+   - O usuário root criado automaticamente possui a permissão `admin`
+   - **Validação**: O sistema valida automaticamente se o `permissionName` informado existe no banco de dados. Se a permissão não for encontrada, retornará erro 400 com a mensagem "Permissão inválida"
+
+## Permissões
+
+O sistema possui três níveis de permissão controlados por colunas booleanas na tabela `permissions`:
+
+### Admin
+- `canManageUsers`: true
+- `canReadUsers`: true
+- `canManageArticles`: true
+- `canReadArticles`: true
+
+**Permissões**: Gerenciar usuários (CRUD completo), ler usuários, gerenciar artigos (CRUD completo) e ler artigos.
+
+### Editor
+- `canManageUsers`: false
+- `canReadUsers`: false
+- `canManageArticles`: true
+- `canReadArticles`: true
+
+**Permissões**: Ler artigos, criar artigos, editar artigos (próprios e de outros editores) e excluir artigos (próprios e de outros editores).
+
+### Reader
+- `canManageUsers`: false
+- `canReadUsers`: false
+- `canManageArticles`: false
+- `canReadArticles`: true
+
+**Permissões**: Apenas ler artigos (listar todos e visualizar por ID).
+
+## Endpoints Principais
+
+### Autenticação
+- `POST /auth/login` - Login e obtenção de token JWT
+
+### Usuários
+- `POST /users` - Criar usuário (requer `canManageUsers`)
+- `GET /users` - Listar todos os usuários (requer `canReadUsers`)
+- `GET /users/:id` - Buscar usuário por ID (requer `canReadUsers`)
+- `PATCH /users/:id` - Atualizar usuário (requer `canManageUsers`)
+- `DELETE /users/:id` - Excluir usuário (requer `canManageUsers`)
+
+### Permissões
+- `GET /permissions` - Listar todas as permissões disponíveis (requer `canManageUsers`)
+
+### Artigos
+- `POST /articles` - Criar artigo (requer `canManageArticles`)
+- `GET /articles` - Listar todos os artigos (requer `canReadArticles`)
+- `GET /articles/:id` - Buscar artigo por ID (requer `canReadArticles`)
+- `PATCH /articles/:id` - Atualizar artigo (requer `canManageArticles`)
+- `DELETE /articles/:id` - Excluir artigo (requer `canManageArticles`)
+
+## Scripts Disponíveis
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run build              # Compilar o projeto
+npm run start              # Iniciar em modo produção
+npm run start:dev          # Iniciar em modo desenvolvimento
+npm run init:db            # Executar migrations e seed
+npm run migration:run      # Executar migrations
+npm run migration:revert   # Reverter última migration
 ```
 
-## Deployment
+## Estrutura de Dados
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Usuário
+- id (UUID)
+- name (string)
+- email (string, único)
+- password (string, hash) - **nunca retornado nas respostas da API**
+- permissionName (string, referência ao nome da permissão)
+- permission (relação many-to-one com Permission)
+- createdAt (timestamp)
+- updatedAt (timestamp)
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Artigo
+- id (UUID)
+- title (string)
+- content (text)
+- authorId (UUID, referência ao usuário)
+- author (relação many-to-one)
+- createdAt (timestamp)
+- updatedAt (timestamp)
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+### Permissão
+- name (string, **chave primária**)
+- description (string)
+- canManageUsers (boolean) - Permite gerenciar usuários
+- canReadUsers (boolean) - Permite ler usuários
+- canManageArticles (boolean) - Permite gerenciar artigos
+- canReadArticles (boolean) - Permite ler artigos
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Observações Importantes
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- A aplicação é headless (sem interface gráfica)
+- Todas as rotas (exceto login) requerem autenticação JWT
+- O token JWT expira em 24 horas
+- As senhas são armazenadas com hash usando bcrypt e **nunca são retornadas** nas respostas da API
+- Os endpoints seguem a semântica REST
+- **Cada usuário deve ter obrigatoriamente uma permissão** atribuída
+- A tabela de permissões usa o campo `name` como chave primária (sem campo `id`)
+- As permissões são controladas por colunas booleanas (`canManageUsers`, `canReadUsers`, `canManageArticles`, `canReadArticles`)
+- A validação de permissões é feita automaticamente pelos guards do NestJS através do decorator `@RequirePermission`
+- O controle de acesso é granular: cada endpoint verifica a permissão booleana específica necessária para a operação
+- **Validação dinâmica**: O sistema valida se as permissões informadas existem no banco de dados, permitindo adicionar novas permissões sem alterar o código
+- **Validação de IDs**: Os endpoints que recebem ID como parâmetro (`/users/:id`, `/articles/:id`) validam automaticamente se o ID possui formato UUID válido. IDs inválidos retornam erro 400 com a mensagem "ID inválido"
